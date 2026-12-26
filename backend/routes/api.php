@@ -1,0 +1,65 @@
+<?php
+
+use App\Http\Controllers\Api\V1\Admin\AudioSegmentController as AdminAudioSegmentController;
+use App\Http\Controllers\Api\V1\Admin\FacilityController as AdminFacilityController;
+use App\Http\Controllers\Api\V1\Admin\MedicationController as AdminMedicationController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\MedicationController;
+use App\Http\Controllers\Api\V1\PatientPrescriptionController;
+use App\Http\Controllers\Api\V1\PrescriptionController;
+use App\Http\Controllers\Api\V1\TeamController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function () {
+    // --- Routes publiques d'authentification (RG9 : rate limiting) ---
+    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+    // --- Routes publiques Patient (F-U1..F-U4, RG4, RG5, RG10, RG11) ---
+    Route::prefix('o/{token}')->middleware('throttle:api')->group(function () {
+        Route::get('/', [PatientPrescriptionController::class, 'show']);
+        Route::post('/intakes', [PatientPrescriptionController::class, 'recordIntake']);
+    });
+
+    // --- Routes authentifiées (Sanctum SPA) ---
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::get('/auth/me', [AuthController::class, 'me']);
+
+        // --- Espace Admin (F-A1, F-A2, F-A3) ---
+        Route::prefix('admin')->middleware('role:admin')->group(function () {
+            Route::get('/facilities', [AdminFacilityController::class, 'index']);
+            Route::post('/facilities/{id}/verify', [AdminFacilityController::class, 'verify']);
+            Route::post('/facilities/{id}/suspend', [AdminFacilityController::class, 'suspend']);
+
+            Route::get('/medications', [AdminMedicationController::class, 'index']);
+            Route::post('/medications', [AdminMedicationController::class, 'store']);
+            Route::put('/medications/{id}', [AdminMedicationController::class, 'update']);
+            Route::delete('/medications/{id}', [AdminMedicationController::class, 'destroy']);
+
+            Route::get('/audio-segments', [AdminAudioSegmentController::class, 'index']);
+            Route::post('/audio-segments/{id}', [AdminAudioSegmentController::class, 'upload']);
+        });
+
+        // --- Espace Établissement vérifié (RG2 + RG3 Global Scope) ---
+        Route::middleware(['role:responsable|praticien', 'facility.verified'])->group(function () {
+            Route::get('/medications', [MedicationController::class, 'index']);
+            Route::get('/dashboard', DashboardController::class);
+
+            Route::get('/prescriptions', [PrescriptionController::class, 'index']);
+            Route::post('/prescriptions', [PrescriptionController::class, 'store']);
+            Route::get('/prescriptions/{id}', [PrescriptionController::class, 'show']);
+            Route::post('/prescriptions/{id}/cancel', [PrescriptionController::class, 'cancel']);
+            Route::get('/prescriptions/{id}/pdf', [PrescriptionController::class, 'pdf']);
+
+            // Gestion d'équipe réservée au Responsable (F-R1)
+            Route::middleware('role:responsable')->group(function () {
+                Route::get('/team', [TeamController::class, 'index']);
+                Route::post('/team', [TeamController::class, 'store']);
+                Route::put('/team/{id}', [TeamController::class, 'update']);
+                Route::delete('/team/{id}', [TeamController::class, 'destroy']);
+            });
+        });
+    });
+});

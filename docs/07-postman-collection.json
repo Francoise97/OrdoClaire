@@ -1,0 +1,77 @@
+{
+  "info": {
+    "name": "OrdoClaire API v1",
+    "description": "Collection de test API pour OrdoClaire (RG1 à RG11).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "patientToken", "value": "11111111-2222-4333-8444-555555555555" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - CSRF Cookie",
+      "request": { "method": "GET", "url": "{{baseUrl}}/sanctum/csrf-cookie" }
+    },
+    {
+      "name": "2. Auth - Inscription établissement",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"facility_name\": \"Clinique du Soleil\",\n  \"facility_type\": \"clinic\",\n  \"registration_number\": \"N° 2026-099\",\n  \"address\": \"Agoè, Lomé\",\n  \"name\": \"Dr. Kodjo\",\n  \"specialty\": \"Médecin généraliste\",\n  \"email\": \"soleil@exemple.tg\",\n  \"password\": \"Password123!\",\n  \"password_confirmation\": \"Password123!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Auth - Connexion",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"direction@chulome.tg\",\n  \"password\": \"Password123!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Dashboard (RG2 & RG3)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/dashboard" }
+    },
+    {
+      "name": "5. Créer une ordonnance (RG4, RG6, RG7, RG11)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/prescriptions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patient_alias\": \"Maman Akossiwa\",\n  \"preferred_language\": \"ee\",\n  \"start_date\": \"2026-12-26\",\n  \"items\": [\n    {\n      \"medication_id\": 1,\n      \"audio_qty_key\": \"qty_1_tab\",\n      \"morning\": true,\n      \"noon\": true,\n      \"evening\": true,\n      \"meal_condition\": \"with_after\",\n      \"duration_days\": 7\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "6. Patient - Consulter par UUID (RG5)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/o/{{patientToken}}?lang=ee" }
+    },
+    {
+      "name": "7. Patient - Valider une prise (RG8)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/o/{{patientToken}}/intakes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prescription_item_id\": 1,\n  \"time_slot\": \"morning\",\n  \"taken\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "8. Admin - Liste établissements",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/facilities?status=pending" }
+    }
+  ]
+}

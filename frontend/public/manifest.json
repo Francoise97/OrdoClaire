@@ -1,0 +1,17 @@
+{
+  "name": "OrdoClaire",
+  "short_name": "OrdoClaire",
+  "description": "Ordonnances numériques visuelles et vocales en français, éwé et kabyè.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EEF4FA",
+  "theme_color": "#0B4F8A",
+  "icons": [
+    {
+      "src": "/logo-v1-icon.png",
+      "sizes": "455x300",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# Audit de cohérence — Maquette vs Cahier des charges OrdoClaire
+
+Ce document compare la maquette visuelle fournie avec le cahier des charges (`OrdoClaire : cahier des charges`, 11 pages, ADN / Simplon.co, décembre 2026) et liste les corrections appliquées dans l'implémentation.
+
+## 1. Synthèse globale
+
+La maquette couvre bien l'identité visuelle (bleu médical `#0B4F8A`, vert santé `#1EA853`, fond clair, gros boutons mobile-first) et l'ensemble des parcours clés. En revanche, **12 écarts ou manques fonctionnels** doivent être corrigés pour respecter strictement les règles de gestion **RG1 à RG11** et le modèle de données (§8).
+
+## 2. Écarts détaillés écran par écran
+
+| Écran | Constat sur la maquette | Exigence du cahier des charges | Correction retenue |
+| --- | --- | --- | --- |
+| **Connexion** (`/login`) | 3 champs visibles dont un libellé corrompu (« Cornait ») entre *Email* et *Mot de passe*. Lien *Mot de passe oublié ?* présent. | Authentification simple Email + Mot de passe, rate limiting (RG9). Pas de flux de reset prévu en P1. | Formulaire épuré à **2 champs** (Email, Mot de passe) + case « Se souvenir de moi » ; message clair indiquant que la réinitialisation passe par le responsable / admin en v1. |
+| **Inscription établissement** (`/register`) | Manque **Adresse** (`facilities.address`) et **Spécialité** du responsable (`users.specialty`). Type limité à Hôpital/Clinique/Pharmacie. | Table `facilities` (§8.1) exige `address`, table `users` a `specialty`. §1 mentionne aussi les **CMS**. | Ajout des champs *Adresse* et *Spécialité*, et support des 4 types : `hospital`, `clinic`, `cms`, `pharmacy` (mappés proprement en SQL et dans l'UI). |
+| **Validation Admin** (`/admin/facilities`) | Onglets *En attente* / *Validés*, mais **numéro d'agrément** absent de la carte, pas de bouton **Suspendre**, pas de navigation vers Médicaments / Audio. | F-A1 : valider **ou suspendre** les établissements (avec numéro d'agrément). §9 : 3 pages Admin (`/admin/facilities`, `/admin/medications`, `/admin/audio`). | Sidebar Admin dédiée avec les 3 onglets, affichage du numéro d'agrément, boutons **Valider**, **Suspendre** et **Réactiver**, onglets *En attente / Validés / Suspendus*. |
+| **Catalogue médicaments** (`/admin/medications`) | Écran **absent** de la maquette. | F-A2 et §9 exigent le CRUD du catalogue (`name`, `form`, `color_hex`, `warnings`, `is_active`). | Écran complet ajouté avec aperçu pastille couleur (`color_hex`), icône de forme, activation/désactivation et recherche. |
+| **Fichiers audio** (`/admin/audio`) | Affiché dans le menu du **Tableau de bord établissement** et avec des durées fantaisistes (`2:15`, `1:48`, `2:10`) et libellés génériques (`Français - 01`). | F-A3 / §9 : écran **exclusivement Admin**. Annexe A : 17 segments courts (`action_take`, `qty_1_tab`, ...) × 3 langues = 51 MP3. | Déplacé dans l'espace Admin uniquement ; affichage par `segment_key`, texte FR de référence, lecteur de prévisualisation, indicateur présent/manquant et upload/remplacement MP3. |
+| **Tableau de bord** (`/dashboard`) | Bouton *Fichiers audio* présent côté praticien. | RG3 + §9 : espace établissement limité aux ordonnances, à la création et à l'équipe (pour le Responsable). | Navigation établissement limitée à : *Tableau de bord*, *Ordonnances*, *Nouvelle ordonnance*, *Équipe* (si rôle `responsable`), *Déconnexion*. |
+| **Création d'ordonnance** (`/prescriptions/create`) | Bouton typographié **« Retire et valider »** au lieu de **« Relire et valider »**. Absence du choix de **langue préférée** et des **quantités restreintes** aux segments audio. | F-P1 (prénom/pseudonyme + langue), RG6 (quantité, unité, ≥1 moment, repas, durée), RG7 (seules les doses couvertes par un segment audio sont proposées), F-P3 (relecture puis QR Code et PDF). | Assistant en 4 étapes : *Patient & Langue* → *Médicaments & Posologie* (selects bornés aux segments audio de l'Annexe A) → *Relecture & Confirmation* → *QR Code & PDF*. |
+| **QR Code (Accès patient)** | Date d'expiration « 27/12/2026 à 23h59 » incohérente avec une demande du 15/12/2026 et un traitement de 7 jours. | **RG11** : le lien expire **7 jours après la fin du traitement** (`start_date + max(duration_days) + 7 jours`). | Calcul strict côté backend (`PrescriptionScheduleService`) et affichage clair : *Fin du traitement* + *Expiration du lien*. |
+| **Détail d'ordonnance** (`/prescriptions/:id`) | Statut `Terminée` affiché comme un statut stocké alors que la BD n'a que `active` / `cancelled`. Observance « 2 prises sur 5 : 40 % » sans préciser *du jour* ou *totale*. | §8.1 : `status ENUM('active','cancelled')`. RG8 : observance du jour = `prises validées / prises prévues × 100`. | Stockage strict `active` / `cancelled`, état calculé `display_status` (`active`, `completed`, `expired`, `cancelled`). Affichage à la fois de **l'observance du jour** (RG8) et du **suivi global**. Ajout d'un bloc QR Code + bouton *Copier le lien* + *PDF*. |
+| **Gestion d'équipe** (`/team`) | Rôles affichés : *Médecin*, *Pharmacien*, *Infirmière*. | §3.2 et Spatie : les rôles sont `admin`, `responsable`, `praticien`. Médecin/Pharmacien/Infirmière sont des **spécialités** (`users.specialty`). | Distinction explicite entre **rôle** (accès) et **spécialité** (métier). Ajout, édition, activation/désactivation et suppression de praticiens par le `responsable`. |
+| **Écran patient** (`/o/:token`) | Manque les **onglets Matin / Midi / Soir**, les **quantités dessinées**, la **barre de progression**, la **précision repas** (avant/pendant-après/indifférent), les états **annulée/expirée** et l'**avertissement médical**. | F-U1 à F-U4, RG4, RG5, RG7, RG8, RG10, RG11, §3.1, Annexe B. | Mobile-first complet : sélecteur de langue bien visible en haut (`FR`, `Éwé`, `Kabyè`), bandeau de progression du jour, onglets *Tous / Matin / Midi / Soir*, pictogrammes quantité dessinée + moment + repas, bouton *Écouter* séquentiel, bouton *J'ai pris ce médicament* en 1 clic, écrans dédiés si annulée ou expirée, mention médicale. |
+| **Loi togolaise 2019-014 & PWA** | Non représenté visuellement. | §1 (PWA), §2.4 (pseudonyme, UUID v4, aucune identité civile complète). | Mention de confidentialité sur la création et l'écran patient, `manifest.json` + service worker léger (`sw.js`) pour l'installation sur smartphone. |
+
+## 3. Corrections de textes / typos relevées sur la maquette
+
+1. Écran Connexion : `Cornait` → **supprimé** (champ dupliqué).
+2. Écran Création : `Retire et valider` → **`Relire et valider`**.
+3. Écran Validation Admin : `Validés (2)` → **`Validés`** (accord masculin OK pour « établissements ») et ajout de **`Suspendus`**.
+4. Écran Audio : `Français - 01 (2:15)` → **`action_take — « Prends »`** (durée réelle quelques secondes).
+5. Écran Équipe : `Dr. Mensah T. / Médecin` → conserver la spécialité en sous-titre et afficher le badge de rôle (`Responsable` ou `Praticien`).
+
+## 4. Points d'attention techniques identifiés
+
+- **Unicité des prises** : contrainte unique SQL `(prescription_item_id, scheduled_date, time_slot)` sur `intake_logs` pour éviter les doubles validations.
+- **Cloisonnement strict (RG3)** : `Global Scope` Eloquent sur `facility_id` + politiques d'autorisation ; les routes Admin et Patient désactivent explicitement le scope de manière contrôlée et vérifiée par tests PHPUnit.
+- **Sécurité CSRF / Sanctum** : authentification SPA par cookies `HttpOnly` avec `X-XSRF-TOKEN` (et fallback Bearer token facultatif pour faciliter les tests Postman).
+- **Audio multi-langues** : les clés de segments couvrent exactement les combinaisons autorisées à la saisie (RG7). Si un fichier MP3 physique est absent pendant les tests ou la démo, le lecteur signale le segment manquant et bascule proprement en synthèse vocale navigateur (FR) ou lecture textuelle guidée afin de ne jamais bloquer le patient.
+- **PDF autonome** : génération côté backend via `Barryvdh DomPDF` avec QR Code vectoriel/PNG embarqué en base64 et pictogrammes HTML/SVG simples compatibles DomPDF (pas de dépendance réseau).
