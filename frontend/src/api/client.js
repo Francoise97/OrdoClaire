@@ -16,6 +16,7 @@ const axiosInstance = axios.create({
 export async function ensureCsrfCookie() {
   if (IS_DEMO_MODE) return;
   await axios.get(`${API_BASE_URL}/sanctum/csrf-cookie`, { withCredentials: true });
+  withXSRFToken: true,
 }
 
 export const api = {
