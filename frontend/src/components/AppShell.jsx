@@ -105,6 +105,7 @@ export default function AppShell({ title, subtitle, actions, children }) {
       {/* Contenu principal */}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="bg-white border-b border-slate-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <Link to="/" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0B2545] hover:bg-slate-50">← Accueil</Link>
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B2545]">
               {title || `Bonjour ${nomAffiche} !`}

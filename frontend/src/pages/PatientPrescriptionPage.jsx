@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';;
 import { AlertTriangle, Ban, Calendar, ChevronRight, Clock, Globe } from 'lucide-react';
 import { api } from '../api/client';
 import BrandLogo from '../components/BrandLogo';
@@ -91,7 +91,7 @@ export default function PatientPrescriptionPage() {
           style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
         >
           <div className="flex items-center justify-between gap-2">
-            <BrandLogo size="sm" light />
+            <Link to="/" title="Accueil"><BrandLogo size="sm" light /></Link>
             <div className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-extrabold">
               <Globe className="w-3.5 h-3.5" />
               {activeLang.toUpperCase()}

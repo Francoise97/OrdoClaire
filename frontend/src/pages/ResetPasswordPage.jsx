@@ -63,6 +63,7 @@ export default function ResetPasswordPage() {
             {loading ? 'Enregistrement...' : 'Réinitialiser'}
           </button>
         </form>
+          <p class="mt-4 text-center text-xs"><Link to="/" class="font-bold text-[#0B2545] underline">&larr; Retour accueil</Link></p>
         <p className="mt-5 text-center text-sm text-slate-600">
           <Link to="/login" className="font-semibold text-[#0B4F8A] underline">Retour à la connexion</Link>
         </p>

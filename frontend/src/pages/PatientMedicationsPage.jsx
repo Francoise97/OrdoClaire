@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';;
 import {
   AlertTriangle, ArrowLeft, Calendar, ChevronLeft, ChevronRight,
   Globe, Moon, Play, Square, Sun, Sunset, Utensils, Volume2
@@ -191,7 +191,7 @@ export default function PatientMedicationsPage() {
             >
               <ArrowLeft className="w-4 h-4" /> Calendrier
             </button>
-            <BrandLogo size="sm" light />
+            <div class="flex items-center gap-2"><Link to="/" class="rounded-xl bg-white/15 px-2.5 py-1.5 text-[11px] font-extrabold hover:bg-white/25">Accueil</Link><Link to="/" title="Accueil"><BrandLogo size="sm" light /></Link></div>
           </div>
 
           <div className="mt-4">

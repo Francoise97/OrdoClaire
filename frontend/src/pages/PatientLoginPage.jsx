@@ -45,6 +45,7 @@ export default function PatientLoginPage() {
             {loading ? 'Connexion...' : 'Se connecter'}
           </button>
         </form>
+          <p class="mt-4 text-center text-xs"><Link to="/" class="font-bold text-[#0B2545] underline">&larr; Retour accueil</Link></p>
         <p className="mt-5 text-center text-sm text-slate-600">
           Pas encore de compte ? <Link to="/patient/register" className="font-semibold text-[#0B4F8A] underline">Créer mon compte patient</Link>
         </p>

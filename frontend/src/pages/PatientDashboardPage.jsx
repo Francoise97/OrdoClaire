@@ -60,6 +60,7 @@ export default function PatientDashboardPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="bg-white border-b border-slate-100">
+          <Link to="/" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">← Accueil</Link>
         <div className="max-w-4xl mx-auto px-5 h-16 flex items-center justify-between">
           <BrandLogo />
           <div className="flex items-center gap-3">
