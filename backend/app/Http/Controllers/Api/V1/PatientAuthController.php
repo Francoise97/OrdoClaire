@@ -17,12 +17,32 @@ class PatientAuthController extends Controller
         Role::firstOrCreate(['name' => 'patient', 'guard_name' => 'web']);
     }
 
+    private function normalizePhone(string $raw): string
+    {
+        $p = preg_replace('/[^0-9+]/', '', trim($raw));
+        if (str_starts_with($p, '00')) {
+            $p = '+' . substr($p, 2);
+        }
+        if (str_starts_with($p, '+228')) {
+            return $p;
+        }
+        if (str_starts_with($p, '228') && strlen($p) >= 11) {
+            return '+' . $p;
+        }
+        $digits = ltrim($p, '+');
+        if (strlen($digits) === 8) {
+            return '+228' . $digits;
+        }
+        return $p;
+    }
+
     public function register(Request $request): JsonResponse
     {
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:180'],
             'date_of_birth' => ['required', 'date', 'before:today'],
             'sex' => ['required', 'in:F,M,autre'],
             'city' => ['required', 'string', 'max:100'],
@@ -30,15 +50,18 @@ class PatientAuthController extends Controller
             'consent' => ['accepted'],
         ]);
 
-        $phone = preg_replace('/\s+/', '', $data['phone']);
+        $phone = $this->normalizePhone($data['phone']);
 
         if (User::where('phone', $phone)->exists()) {
             return response()->json(['message' => 'Ce numéro de téléphone est déjà inscrit.'], 422);
         }
 
-        $email = 'patient-' . $phone . '@patient.ordoclaire.local';
+        $email = ! empty($data['email'])
+            ? strtolower(trim($data['email']))
+            : ('patient-' . $phone . '@patient.ordoclaire.local');
+
         if (User::where('email', $email)->exists()) {
-            return response()->json(['message' => 'Un compte existe déjà pour ce numéro.'], 422);
+            return response()->json(['message' => 'Un compte existe déjà avec cet e-mail.'], 422);
         }
 
         $this->ensureRole();
@@ -79,8 +102,13 @@ class PatientAuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $phone = preg_replace('/\s+/', '', $data['phone']);
-        $user = User::where('phone', $phone)->first();
+        $raw = trim($data['phone']);
+
+        if (str_contains($raw, '@')) {
+            $user = User::where('email', strtolower($raw))->first();
+        } else {
+            $user = User::where('phone', $this->normalizePhone($raw))->first();
+        }
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             return response()->json(['message' => 'Téléphone ou mot de passe incorrect.'], 422);

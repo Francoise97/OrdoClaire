@@ -24,7 +24,7 @@ class PatientPrescriptionController extends Controller
         AudioAssemblyService $audioService
     ): JsonResponse {
         $prescription = Prescription::withoutGlobalScopes()
-            ->with(['items.medication', 'items.intakeLogs', 'facility', 'user'])
+            ->with(['items.medication', 'items.intakeLogs', 'facility', 'user', 'dispensedBy', 'dispensedFacility'])
             ->where('access_token', $token)
             ->first();
 
@@ -53,7 +53,7 @@ class PatientPrescriptionController extends Controller
                 'state' => 'expired',
                 'patient_alias' => $prescription->patient_alias,
                 'facility_name' => $prescription->facility?->name,
-                'expires_at' => $prescription->expires_at->toISOString(),
+                'expires_at' => $prescription->expires_at?->toISOString(),
                 'message' => 'Ce lien d’ordonnance a expiré (7 jours après la fin du traitement).',
                 'items' => [],
             ]);
@@ -106,9 +106,9 @@ class PatientPrescriptionController extends Controller
             'active_language' => $language,
             'facility_name' => $prescription->facility?->name,
             'practitioner_name' => $prescription->user?->name,
-            'start_date' => $prescription->start_date->toDateString(),
-            'treatment_end_date' => $prescription->treatment_end_date->toDateString(),
-            'expires_at' => $prescription->expires_at->toISOString(),
+            'start_date' => $prescription->start_date?->toDateString(),
+            'treatment_end_date' => $prescription->treatment_end_date?->toDateString(),
+            'expires_at' => $prescription->expires_at?->toISOString(),
             'disclaimer' => 'OrdoClaire est un outil d’aide à l’observance fondé uniquement sur la saisie du professionnel de santé. Il ne pose aucun diagnostic et ne remplace pas un avis médical.',
             'adherence' => $adherence,
             'items' => $items,

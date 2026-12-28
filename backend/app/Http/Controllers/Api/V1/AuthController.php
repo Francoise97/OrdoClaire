@@ -124,6 +124,7 @@ class AuthController extends Controller
                 'is_verified' => $user->facility->is_verified,
                 'is_suspended' => $user->facility->is_suspended,
                 'validation_status' => $user->facility->validation_status,
+                'stamp_url' => $user->facility->stamp_url,
             ] : null,
         ];
     }

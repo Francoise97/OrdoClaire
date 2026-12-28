@@ -1,12 +1,18 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AudioSegmentController as AdminAudioSegmentController;
+use App\Http\Controllers\Api\V1\Admin\PrescriptionController as AdminPrescriptionController;
+use App\Http\Controllers\Api\V1\Admin\PreviewController;
 use App\Http\Controllers\Api\V1\Admin\FacilityController as AdminFacilityController;
 use App\Http\Controllers\Api\V1\Admin\MedicationController as AdminMedicationController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\MedicationController;
 use App\Http\Controllers\Api\V1\PatientPrescriptionController;
+use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\PasswordResetController;
+use App\Http\Controllers\Api\V1\FacilityStampController;
+use App\Http\Controllers\Api\V1\PharmacyController;
 use App\Http\Controllers\Api\V1\PrescriptionController;
 use App\Http\Controllers\Api\V1\TeamController;
 use App\Http\Controllers\Api\V1\PatientAuthController;
@@ -17,6 +23,8 @@ Route::prefix('v1')->group(function () {
     // --- Routes publiques d'authentification (RG9 : rate limiting) ---
     Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('/auth/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1');
+    Route::post('/auth/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1');
     Route::post('/auth/patient/register', [PatientAuthController::class, 'register'])->middleware('throttle:10,1');
     Route::post('/auth/patient/login', [PatientAuthController::class, 'login'])->middleware('throttle:login');
 
@@ -30,6 +38,13 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::put('/auth/profile', [ProfileController::class, 'update']);
+        Route::post('/auth/password', [ProfileController::class, 'updatePassword']);
+
+        Route::middleware('role:responsable|praticien|admin')->prefix('pharmacy')->group(function () {
+            Route::get('/prescriptions/{token}', [PharmacyController::class, 'show']);
+            Route::post('/prescriptions/{token}/dispense', [PharmacyController::class, 'dispense']);
+        });
 
         Route::middleware('role:patient')->prefix('patient')->group(function () {
             Route::get('/prescriptions', [PatientAccountController::class, 'index']);
@@ -41,6 +56,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/facilities', [AdminFacilityController::class, 'index']);
             Route::post('/facilities/{id}/verify', [AdminFacilityController::class, 'verify']);
             Route::post('/facilities/{id}/suspend', [AdminFacilityController::class, 'suspend']);
+            Route::post('/facilities/{id}/stamp', [FacilityStampController::class, 'uploadAdmin']);
 
             Route::get('/medications', [AdminMedicationController::class, 'index']);
             Route::post('/medications', [AdminMedicationController::class, 'store']);
@@ -48,11 +64,14 @@ Route::prefix('v1')->group(function () {
             Route::delete('/medications/{id}', [AdminMedicationController::class, 'destroy']);
 
             Route::get('/audio-segments', [AdminAudioSegmentController::class, 'index']);
+            Route::get('/prescriptions', [AdminPrescriptionController::class, 'index']);
+            Route::get('/preview-prescriptions', [PreviewController::class, 'tokens']);
             Route::post('/audio-segments/{id}', [AdminAudioSegmentController::class, 'upload']);
         });
 
         // --- Espace Établissement vérifié (RG2 + RG3 Global Scope) ---
         Route::middleware(['role:responsable|praticien', 'facility.verified'])->group(function () {
+            Route::post('/facilities/stamp', [FacilityStampController::class, 'uploadSelf']);
             Route::get('/medications', [MedicationController::class, 'index']);
             Route::get('/dashboard', DashboardController::class);
 

@@ -15,6 +15,7 @@ class Facility extends Model
         'type',
         'registration_number',
         'address',
+        'stamp_path',
         'is_verified',
         'is_suspended',
         'verified_at',
@@ -46,5 +47,15 @@ class Facility extends Model
         }
 
         return $this->is_verified ? 'verified' : 'pending';
+    }
+
+    protected $appends = ['stamp_url'];
+
+    public function getStampUrlAttribute(): ?string
+    {
+        if (! $this->stamp_path) {
+            return null;
+        }
+        return rtrim((string) config('app.url'), '/') . '/stamps/' . rawurlencode($this->stamp_path);
     }
 }

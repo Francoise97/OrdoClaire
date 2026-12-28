@@ -24,6 +24,9 @@ class Prescription extends Model
         'start_date',
         'expires_at',
         'cancelled_at',
+        'dispensed_at',
+        'dispensed_by',
+        'dispensed_facility_id',
     ];
 
     protected function casts(): array
@@ -32,6 +35,7 @@ class Prescription extends Model
             'start_date' => 'date',
             'expires_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'dispensed_at' => 'datetime',
         ];
     }
 
@@ -53,6 +57,16 @@ class Prescription extends Model
     public function patient(): BelongsTo
     {
         return $this->belongsTo(User::class, 'patient_id');
+    }
+
+    public function dispensedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dispensed_by');
+    }
+
+    public function dispensedFacility(): BelongsTo
+    {
+        return $this->belongsTo(Facility::class, 'dispensed_facility_id');
     }
 
     public function items(): HasMany
