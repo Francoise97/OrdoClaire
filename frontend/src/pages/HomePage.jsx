@@ -63,7 +63,7 @@ export default function HomePage() {
 <h1 className="text-3xl md:text-5xl font-bold leading-tight max-w-4xl mx-auto drop-shadow-lg">
           Une prise juste, un traitement bien suivi
         </h1>
-        <p className="mt-6 max-w-2xl mx-auto text-lg md:text-xl leading-relaxed text-white">
+        <p className="mt-6 max-w-2xl mx-auto text-base md:text-lg leading-relaxed text-white">
           Des ordonnances claires, visuelles et vocales en français, éwé et kabyè. Le patient scanne un QR Code et suit son traitement, sans compte ni mot de passe.
         </p>
         
@@ -71,13 +71,13 @@ export default function HomePage() {
       </section>
 
       <section className="max-w-6xl mx-auto px-5 py-14">
-<h2 className="text-2xl md:text-3xl font-bold text-[#0B4F8A] text-center mb-10">Comment ça marche ?</h2>
+<h2 className="text-2xl md:text-2xl md:text-3xl font-bold text-[#0B4F8A] text-center mb-8">Comment ça marche ?</h2>
         <div className="grid gap-6 md:grid-cols-3">
           {ETAPES.map((etape) => (
             <article key={etape.titre} className={`group overflow-hidden ${CARTE}`}>
               <div className="overflow-hidden"><Photo etape={etape} /></div>
               <div className="p-5">
-                <h3 className="font-bold text-lg text-slate-800">{etape.titre}</h3>
+                <h3 className="font-semibold text-xl text-slate-800">{etape.titre}</h3>
                 <p className="mt-2 text-base leading-relaxed text-slate-600">{etape.texte}</p>
               </div>
             </article>
@@ -91,7 +91,7 @@ export default function HomePage() {
             <article key={titre} className={`p-5 ${CARTE}`}>
               <img src={`${IMAGES}/atout-${ATOUTS.findIndex((a) => a.titre === titre) + 1}.svg`} alt="" className="w-full rounded-xl mb-4" />
               <Icone className="w-8 h-8 text-[#1EA853]" />
-              <h3 className="mt-3 font-bold text-slate-800">{titre}</h3>
+              <h3 className="mt-3 font-semibold text-lg text-slate-800">{titre}</h3>
               <p className="mt-1.5 text-base leading-relaxed text-slate-600">{texte}</p>
               <ul className="mt-3 space-y-1.5 text-base leading-relaxed text-slate-600 list-disc pl-4 marker:text-[#1EA853]">
                 {details.map((d) => <li key={d}>{d}</li>)}

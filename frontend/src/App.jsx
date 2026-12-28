@@ -12,6 +12,9 @@ import PatientPrescriptionPage from './pages/PatientPrescriptionPage';
 import AdminFacilitiesPage from './pages/AdminFacilitiesPage';
 import AdminMedicationsPage from './pages/AdminMedicationsPage';
 import AdminAudioPage from './pages/AdminAudioPage';
+import PatientLoginPage from './pages/PatientLoginPage';
+import PatientRegisterPage from './pages/PatientRegisterPage';
+import PatientDashboardPage from './pages/PatientDashboardPage';
 
 export default function App() {
   return (
@@ -44,6 +47,9 @@ export default function App() {
 
           {/* Fallback */}
           <Route path="/" element={<HomePage />} />
+                    <Route path="/patient/login" element={<PatientLoginPage />} />
+          <Route path="/patient/register" element={<PatientRegisterPage />} />
+          <Route path="/patient" element={<PatientDashboardPage />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>

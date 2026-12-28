@@ -47,3 +47,7 @@ p, li { font-size: 1rem !important; line-height: 1.65 !important; }
   100% { transform: scale(1.12) translate(-1%, -1%); }
 }
 .kenburns { animation: kenburns 18s ease-in-out infinite alternate; }
+@theme {
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+}

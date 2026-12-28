@@ -9,12 +9,16 @@ use App\Http\Controllers\Api\V1\MedicationController;
 use App\Http\Controllers\Api\V1\PatientPrescriptionController;
 use App\Http\Controllers\Api\V1\PrescriptionController;
 use App\Http\Controllers\Api\V1\TeamController;
+use App\Http\Controllers\Api\V1\PatientAuthController;
+use App\Http\Controllers\Api\V1\PatientAccountController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     // --- Routes publiques d'authentification (RG9 : rate limiting) ---
     Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('/auth/patient/register', [PatientAuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/auth/patient/login', [PatientAuthController::class, 'login'])->middleware('throttle:login');
 
     // --- Routes publiques Patient (F-U1..F-U4, RG4, RG5, RG10, RG11) ---
     Route::prefix('o/{token}')->middleware('throttle:api')->group(function () {
@@ -26,6 +30,11 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+
+        Route::middleware('role:patient')->prefix('patient')->group(function () {
+            Route::get('/prescriptions', [PatientAccountController::class, 'index']);
+            Route::post('/prescriptions/claim', [PatientAccountController::class, 'claim']);
+        });
 
         // --- Espace Admin (F-A1, F-A2, F-A3) ---
         Route::prefix('admin')->middleware('role:admin')->group(function () {

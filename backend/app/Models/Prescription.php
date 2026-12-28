@@ -16,6 +16,7 @@ class Prescription extends Model
     protected $fillable = [
         'facility_id',
         'user_id',
+        'patient_id',
         'access_token',
         'patient_alias',
         'preferred_language',
@@ -47,6 +48,11 @@ class Prescription extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'patient_id');
     }
 
     public function items(): HasMany
