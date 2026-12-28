@@ -42,3 +42,8 @@ h2 { font-size: 1.75rem !important; line-height: 1.25 !important; }
 h3 { font-size: 1.25rem !important; line-height: 1.35 !important; }
 p, li { font-size: 1rem !important; line-height: 1.65 !important; }
 .text-sm, .text-xs { font-size: 1rem !important; }
+@keyframes kenburns {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.12) translate(-1%, -1%); }
+}
+.kenburns { animation: kenburns 18s ease-in-out infinite alternate; }

@@ -59,24 +59,19 @@ export default function HomePage() {
 
       <section
         className="px-5 py-20 md:py-28 text-center text-white bg-[#0B4F8A] bg-cover bg-center"
-        style={{ backgroundImage: `linear-gradient(135deg, rgba(8,57,99,.92), rgba(12,95,70,.82)), url(${IMAGES}/fond.jpg), url(${IMAGES}/fond.svg)` }}
-      >
-        <h1 className="text-3xl md:text-5xl font-bold leading-tight max-w-4xl mx-auto drop-shadow-lg">
+       style={{ backgroundImage: `linear-gradient(135deg, rgba(8,57,99,.9), rgba(12,95,70,.78)), url(${IMAGES}/fond.jpg)` }}>
+<h1 className="text-3xl md:text-5xl font-bold leading-tight max-w-4xl mx-auto drop-shadow-lg">
           Une prise juste, un traitement bien suivi
         </h1>
         <p className="mt-6 max-w-2xl mx-auto text-lg md:text-xl leading-relaxed text-white">
           Des ordonnances claires, visuelles et vocales en français, éwé et kabyè. Le patient scanne un QR Code et suit son traitement, sans compte ni mot de passe.
         </p>
         
-        <ul className="mt-8 flex flex-wrap justify-center gap-3 text-sm font-semibold">
-          {['Sécurisé et fiable', 'Multi-établissements', 'Accessible partout', 'Meilleure observance'].map((label) => (
-            <li key={label} className="rounded-xl bg-white/10 px-4 py-2.5">{label}</li>
-          ))}
-        </ul>
+        
       </section>
 
       <section className="max-w-6xl mx-auto px-5 py-14">
-        <h2 className="text-2xl md:text-3xl font-bold text-[#0B4F8A] text-center mb-10">Comment ça marche ?</h2>
+<h2 className="text-2xl md:text-3xl font-bold text-[#0B4F8A] text-center mb-10">Comment ça marche ?</h2>
         <div className="grid gap-6 md:grid-cols-3">
           {ETAPES.map((etape) => (
             <article key={etape.titre} className={`group overflow-hidden ${CARTE}`}>
@@ -91,7 +86,7 @@ export default function HomePage() {
       </section>
 
       <section className="max-w-6xl mx-auto px-5 pb-14">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {ATOUTS.map(({ icon: Icone, titre, texte, details }) => (
             <article key={titre} className={`p-5 ${CARTE}`}>
               <img src={`${IMAGES}/atout-${ATOUTS.findIndex((a) => a.titre === titre) + 1}.svg`} alt="" className="w-full rounded-xl mb-4" />
