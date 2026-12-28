@@ -1,122 +1,98 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Building2, ChevronRight, Eye, EyeOff, Lock, Mail, User, UserPlus } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
-import OngletsAuth from '../components/OngletsAuth';
+import { homeForRoles } from '../components/RoleGuard';
 import { api, ensureCsrfCookie } from '../api/client';
+
+const CHAMP = 'w-full rounded-xl border border-slate-200 pl-11 pr-11 py-3 text-sm outline-none focus:border-[#0B4F8A]';
+const BOUTON = 'flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold text-white cursor-pointer disabled:opacity-60';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [onglet, setOnglet] = useState('pro');
+  const [onglet, setOnglet] = useState('connexion');
+  const [identifiant, setIdentifiant] = useState('');
+  const [motDePasse, setMotDePasse] = useState('');
+  const [visible, setVisible] = useState(false);
+  const [erreur, setErreur] = useState('');
+  const [envoi, setEnvoi] = useState(false);
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [remember, setRemember] = useState(false);
-  const [errorPro, setErrorPro] = useState('');
-  const [loadingPro, setLoadingPro] = useState(false);
-
-  const [phone, setPhone] = useState('');
-  const [patientPassword, setPatientPassword] = useState('');
-  const [errorPatient, setErrorPatient] = useState('');
-  const [loadingPatient, setLoadingPatient] = useState(false);
-
-  const submitPro = async (e) => {
+  const seConnecter = async (e) => {
     e.preventDefault();
-    setErrorPro('');
-    setLoadingPro(true);
+    setErreur('');
+    setEnvoi(true);
     try {
       await ensureCsrfCookie();
-      await api.post('/auth/login', { email, password, remember });
-      navigate('/dashboard');
+      const res = identifiant.includes('@')
+        ? await api.post('/auth/login', { email: identifiant.trim(), password: motDePasse })
+        : await api.post('/auth/patient/login', { phone: identifiant.trim(), password: motDePasse });
+      const { user } = res.data;
+      navigate(user.facility?.type === 'pharmacy' ? '/pharmacie' : homeForRoles(user.roles));
     } catch (err) {
-      setErrorPro(err?.response?.data?.message || 'Identifiants incorrects.');
+      setErreur(err?.response?.data?.message || 'Identifiants incorrects.');
     } finally {
-      setLoadingPro(false);
+      setEnvoi(false);
     }
   };
 
-  const submitPatient = async (e) => {
-    e.preventDefault();
-    setErrorPatient('');
-    setLoadingPatient(true);
-    try {
-      await ensureCsrfCookie();
-      await api.post('/auth/patient/login', { phone, password: patientPassword });
-      navigate('/patient');
-    } catch (err) {
-      setErrorPatient(err?.response?.data?.message || 'Téléphone ou mot de passe incorrect.');
-    } finally {
-      setLoadingPatient(false);
-    }
-  };
+  const onglets = (actif) => `rounded-lg py-2.5 text-sm font-bold cursor-pointer ${actif ? 'bg-[#0B4F8A] text-white' : 'text-[#0B4F8A] hover:bg-sky-50'}`;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-5 py-10">
-      <div className="w-full max-w-md rounded-3xl bg-white shadow-xl border border-slate-100 p-7">
-        <div className="flex justify-center mb-5"><BrandLogo /></div>
-        {onglet === 'pro' && <OngletsAuth />}
-        <h1 className="text-2xl font-bold text-[#0B4F8A] text-center">Connexion</h1>
-        <p className="mt-1 text-center text-sm text-slate-600">Accédez à votre espace.</p>
+    <div className="min-h-screen bg-[#EEF4FA] flex items-center justify-center px-5 py-10">
+      <div className="w-full max-w-md rounded-3xl bg-white shadow-xl border border-sky-100 p-7">
+        <Link to="/" className="flex justify-center mb-6" aria-label="Retour à l’accueil">
+          <BrandLogo size="lg" />
+        </Link>
 
-        <div className="mt-5 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1">
-          <button
-            type="button"
-            onClick={() => setOnglet('pro')}
-            className={`rounded-xl py-2.5 text-sm font-bold transition ${onglet === 'pro' ? 'bg-white text-[#0B4F8A] shadow' : 'text-slate-500 hover:text-[#0B4F8A]'}`}
-          >
-            Professionnel
-          </button>
-          <button
-            type="button"
-            onClick={() => setOnglet('patient')}
-            className={`rounded-xl py-2.5 text-sm font-bold transition ${onglet === 'patient' ? 'bg-white text-[#0B4F8A] shadow' : 'text-slate-500 hover:text-[#0B4F8A]'}`}
-          >
-            Patient
-          </button>
+        <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-sky-100 p-1">
+          <button type="button" onClick={() => setOnglet('connexion')} className={onglets(onglet === 'connexion')}>Se connecter</button>
+          <button type="button" onClick={() => setOnglet('inscription')} className={onglets(onglet === 'inscription')}>S’inscrire</button>
         </div>
 
-        {onglet === 'pro' ? (
-          <form onSubmit={submitPro} className="mt-6 space-y-4">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">Adresse e-mail</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#0B4F8A]" />
+        {onglet === 'connexion' ? (
+          <>
+            <form onSubmit={seConnecter} className="space-y-4">
+              <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#0B4F8A]" />
+                <input value={identifiant} onChange={(e) => setIdentifiant(e.target.value)} required autoComplete="username" aria-label="Email ou numéro" placeholder="Email ou numéro" className={CHAMP} />
+              </div>
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#0B4F8A]" />
+                <input type={visible ? 'text' : 'password'} value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} required autoComplete="current-password" aria-label="Mot de passe" placeholder="Mot de passe" className={CHAMP} />
+                <button type="button" onClick={() => setVisible(!visible)} aria-label="Afficher le mot de passe" className="absolute right-4 top-1/2 -translate-y-1/2 text-[#0B4F8A] cursor-pointer">
+                  {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {erreur && <p className="text-sm text-red-600">{erreur}</p>}
+              <button type="submit" disabled={envoi} className={`${BOUTON} bg-[#0B4F8A] hover:bg-[#083963]`}>
+                {envoi ? 'Connexion…' : 'Se connecter'} <ChevronRight className="w-4 h-4" />
+              </button>
+              <p className="text-center">
+                <Link to="/forgot-password" className="text-xs text-slate-500 underline">Mot de passe oublié ?</Link>
+              </p>
+            </form>
+
+            <div className="my-5 flex items-center gap-3 text-sm font-semibold text-[#0B4F8A]">
+              <span className="h-px flex-1 bg-sky-100" /> ou <span className="h-px flex-1 bg-sky-100" />
             </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">Mot de passe</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#0B4F8A]" />
-            </div>
-            <div className="flex items-center justify-between text-xs text-slate-600">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-                Se souvenir de moi
-              </label>
-              <Link to="/login" className="text-[#0B4F8A] underline">Aide accès : responsable</Link>
-            </div>
-            {errorPro && <p className="text-sm text-red-600">{errorPro}</p>}
-            <button type="submit" disabled={loadingPro} className="w-full rounded-xl bg-[#1EA853] hover:bg-[#178a44] text-white font-bold py-3 text-sm disabled:opacity-60">
-              {loadingPro ? 'Connexion...' : 'Se connecter'}
+
+            <Link to="/register" className="mb-3 flex items-center justify-center gap-3 rounded-xl bg-sky-50 px-4 py-3 text-sm font-bold text-[#0B4F8A] hover:bg-sky-100">
+              <UserPlus className="w-5 h-5" /> Demander un accès professionnel
+            </Link>
+            <button type="button" onClick={() => setOnglet('inscription')} className={`${BOUTON} bg-[#1EA853] hover:bg-[#168440]`}>
+              S’inscrire <ChevronRight className="w-4 h-4" />
             </button>
-            <p className="text-center text-sm text-slate-600">
-              Pas encore de compte ? <Link to="/register" className="font-semibold text-[#0B4F8A] underline">Inscrire un établissement</Link>
-            </p>
-          </form>
+          </>
         ) : (
-          <form onSubmit={submitPatient} className="mt-6 space-y-4">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">Téléphone</label>
-              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="+228 90 00 00 00" className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#0B4F8A]" />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">Mot de passe</label>
-              <input type="password" value={patientPassword} onChange={(e) => setPatientPassword(e.target.value)} required className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#0B4F8A]" />
-            </div>
-            {errorPatient && <p className="text-sm text-red-600">{errorPatient}</p>}
-            <button type="submit" disabled={loadingPatient} className="w-full rounded-xl bg-[#0B4F8A] hover:bg-[#083963] text-white font-bold py-3 text-sm disabled:opacity-60">
-              {loadingPatient ? 'Connexion...' : 'Se connecter'}
-            </button>
-            <p className="text-center text-sm text-slate-600">
-              Pas encore de compte ? <Link to="/patient/register" className="font-semibold text-[#0B4F8A] underline">Créer mon compte patient</Link>
-            </p>
-          </form>
+          <div className="space-y-3">
+            <p className="text-center text-sm text-slate-600">Choisissez votre profil.</p>
+            <Link to="/register" className={`${BOUTON} bg-[#1EA853] hover:bg-[#168440]`}>
+              <Building2 className="w-4 h-4" /> Responsable d’établissement
+            </Link>
+            <Link to="/patient/register" className={`${BOUTON} bg-[#0B4F8A] hover:bg-[#083963]`}>
+              <User className="w-4 h-4" /> Patient
+            </Link>
+          </div>
         )}
       </div>
     </div>
