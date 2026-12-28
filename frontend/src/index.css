@@ -51,3 +51,7 @@ p, li { font-size: 1rem !important; line-height: 1.65 !important; }
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
 }
+
+/* RESPONSIVE-GUARD : evite le debordement horizontal sur Android/tablette */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, svg, video, iframe { max-width: 100%; }

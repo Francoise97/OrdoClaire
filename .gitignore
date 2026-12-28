@@ -17,3 +17,5 @@ backend/bootstrap/cache/*.php
 Thumbs.db
 .vscode/
 .idea/
+
+*.bak
