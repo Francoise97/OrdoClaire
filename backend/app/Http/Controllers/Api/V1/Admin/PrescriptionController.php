@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Prescription;
+use App\Models\AuditLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -56,6 +57,8 @@ class PrescriptionController extends Controller
                 'dispensed_facility' => optional($p->dispensedFacility)->name,
             ];
         });
+
+        AuditLog::record('admin.prescriptions_listed', null, ['filters' => $request->only(['facility_id', 'status', 'q']), 'total' => $paginator->total()]);
 
         return response()->json($paginator);
     }

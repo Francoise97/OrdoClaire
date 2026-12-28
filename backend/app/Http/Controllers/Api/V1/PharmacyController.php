@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Prescription;
+use App\Models\AuditLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -71,6 +72,7 @@ class PharmacyController extends Controller
     public function show(Request $request, string $token): JsonResponse
     {
         $p = $this->charger($token);
+        AuditLog::record('pharmacy.prescription_viewed', $p, ['token_prefix' => substr($token, 0, 8), 'pharmacy_facility_id' => $request->user()?->facility_id]);
         if (! $p) {
             return response()->json(['message' => 'Ordonnance introuvable.'], 404);
         }
@@ -80,6 +82,7 @@ class PharmacyController extends Controller
     public function dispense(Request $request, string $token): JsonResponse
     {
         $p = $this->charger($token);
+        AuditLog::record('pharmacy.dispense_attempt', $p, ['token_prefix' => substr($token, 0, 8), 'pharmacy_facility_id' => $request->user()?->facility_id]);
         if (! $p) {
             return response()->json(['message' => 'Ordonnance introuvable.'], 404);
         }
@@ -101,6 +104,8 @@ class PharmacyController extends Controller
         $p->dispensed_by = $user->id;
         $p->dispensed_facility_id = $user->facility_id;
         $p->save();
+
+        AuditLog::record('pharmacy.prescription_dispensed', $p, ['dispensed_by' => $user->id, 'dispensed_facility_id' => $user->facility_id]);
 
         $p = $this->charger($token);
 

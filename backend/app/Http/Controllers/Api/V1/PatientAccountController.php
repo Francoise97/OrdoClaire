@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Prescription;
+use App\Models\AuditLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,6 +19,8 @@ class PatientAccountController extends Controller
             ->where('patient_id', $user->id)
             ->orderByDesc('created_at')
             ->get();
+
+        AuditLog::record('patient.prescriptions_listed', null, ['patient_id' => $user->id, 'count' => $prescriptions->count()]);
 
         return response()->json([
             'prescriptions' => $prescriptions->map(fn (Prescription $p) => $this->summary($p))->values(),
@@ -39,6 +42,8 @@ class PatientAccountController extends Controller
             ->where('access_token', $token)
             ->first();
 
+        AuditLog::record('prescription.claim_attempt', $prescription, ['token_prefix' => substr($token, 0, 8)]);
+
         if (! $prescription) {
             return response()->json(['message' => 'Lien d’ordonnance introuvable.'], 404);
         }
@@ -51,6 +56,7 @@ class PatientAccountController extends Controller
 
         $prescription->patient_id = $user->id;
         $prescription->save();
+        AuditLog::record('prescription.claimed_by_patient', $prescription, ['patient_id' => $user->id]);
 
         return response()->json([
             'message' => 'Ordonnance ajoutée à votre compte.',

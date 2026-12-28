@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RecordIntakeRequest;
 use App\Models\IntakeLog;
 use App\Models\Prescription;
+use App\Models\AuditLog;
 use App\Services\AudioAssemblyService;
 use App\Services\PrescriptionScheduleService;
 use Carbon\Carbon;
@@ -27,6 +28,7 @@ class PatientPrescriptionController extends Controller
             ->with(['items.medication', 'items.intakeLogs', 'facility', 'user', 'dispensedBy', 'dispensedFacility'])
             ->where('access_token', $token)
             ->first();
+        AuditLog::record('prescription.viewed_patient_link', $prescription, ['token_prefix' => substr($token, 0, 8)]);
 
         if (! $prescription) {
             return response()->json([
@@ -124,6 +126,8 @@ class PatientPrescriptionController extends Controller
             ->with(['items.intakeLogs', 'items.medication'])
             ->where('access_token', $token)
             ->first();
+
+        AuditLog::record('prescription.intake_requested', $prescription, ['token_prefix' => substr($token, 0, 8), 'slot' => $request->input('time_slot'), 'date' => $request->input('scheduled_date')]);
 
         if (! $prescription) {
             return response()->json(['message' => 'Ordonnance introuvable.'], 404);
