@@ -4,6 +4,7 @@ import { Eye, EyeOff, Lock, Mail, ShieldCheck, Smartphone, Users, HeartPulse } f
 import { useAuth } from '../context/AuthContext';
 import { IS_DEMO_MODE } from '../api/client';
 import BrandLogo from '../components/BrandLogo';
+import OngletsAuth from '../components/OngletsAuth';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -42,45 +43,12 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[#EEF4FA]">
-      {/* Left branding panel */}
-      <div className="lg:w-1/2 bg-gradient-to-br from-[#0B4F8A] via-[#0B4F8A] to-[#1EA853] text-white p-8 lg:p-14 flex flex-col justify-between">
-        <div>
-          <BrandLogo size="md" light showTagline />
-        </div>
-
-        <div className="my-10 space-y-6">
-          <h1 className="text-3xl lg:text-4xl font-extrabold leading-tight">
-            Des ordonnances claires, visuelles et vocales en français, éwé et kabyè.
-          </h1>
-          <p className="text-sky-100 text-base max-w-lg">
-            Créez en moins d’une minute un lien sécurisé et un QR Code permettant à chaque patient de comprendre et suivre son traitement sans compte ni mot de passe.
-          </p>
-
-          <div className="grid grid-cols-2 gap-3 max-w-md pt-2">
-            {[
-              { icon: ShieldCheck, label: 'Sécurisé et fiable' },
-              { icon: Users, label: 'Multi-établissements' },
-              { icon: Smartphone, label: 'Accessible partout' },
-              { icon: HeartPulse, label: 'Meilleure observance' },
-            ].map(({ icon: Icon, label }) => (
-              <div key={label} className="flex items-center gap-2.5 bg-white/10 rounded-xl px-3.5 py-2.5 text-sm font-semibold">
-                <Icon className="w-4 h-4 text-emerald-300 shrink-0" />
-                <span>{label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="text-xs text-sky-100/80">
-          Conforme à l’approche de minimisation des données (loi togolaise n° 2019-014 — IPDCP).
-        </div>
-      </div>
-
       {/* Right form panel */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-7 sm:p-9">
-          <div className="mb-7 flex flex-col items-center text-center">
-            <div className="lg:hidden mb-3">
+          <OngletsAuth />
+        <div className="mb-7 flex flex-col items-center text-center">
+            <div className="mb-3">
               <BrandLogo size="lg" stacked showTagline />
             </div>
             <h2 className="text-2xl font-extrabold text-[#0B4F8A]">Connexion</h2>

@@ -7,6 +7,7 @@ export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localh
 const axiosInstance = axios.create({
   baseURL: `${API_BASE_URL}/api/v1`,
   withCredentials: true,
+  withXSRFToken: true,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',
@@ -16,7 +17,6 @@ const axiosInstance = axios.create({
 export async function ensureCsrfCookie() {
   if (IS_DEMO_MODE) return;
   await axios.get(`${API_BASE_URL}/sanctum/csrf-cookie`, { withCredentials: true });
-  withXSRFToken: true,
 }
 
 export const api = {

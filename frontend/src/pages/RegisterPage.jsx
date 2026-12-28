@@ -4,6 +4,7 @@ import { Building2, CheckCircle2 } from 'lucide-react';
 import { api } from '../api/client';
 import { FACILITY_TYPES } from '../constants/ordoclaire';
 import BrandLogo from '../components/BrandLogo';
+import OngletsAuth from '../components/OngletsAuth';
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -69,6 +70,7 @@ export default function RegisterPage() {
       </div>
 
       <div className="w-full max-w-xl bg-white rounded-3xl shadow-xl border border-slate-100 p-7 sm:p-9">
+        <OngletsAuth />
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-12 h-12 rounded-2xl bg-[#0B4F8A]/10 text-[#0B4F8A] flex items-center justify-center mb-3">
             <Building2 className="w-6 h-6" />
