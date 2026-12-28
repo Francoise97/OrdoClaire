@@ -21,13 +21,17 @@ import AdminStampsPage from './pages/AdminStampsPage';
 import AdminSimulationPage from './pages/AdminSimulationPage';
 import PatientMedicationsPage from './pages/PatientMedicationsPage';
 import SettingsPage from './pages/SettingsPage';
+import AdminLoginPage from './pages/AdminLoginPage';
+import AdminShortcut from './components/AdminShortcut';
 
 export default function App() {
   return (
     <BrowserRouter>
+      <AdminShortcut />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin-login" element={<AdminLoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
