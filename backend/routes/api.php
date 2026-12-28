@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AudioSegmentController as AdminAudioSegmentController;
+use App\Http\Controllers\Api\V1\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Api\V1\Admin\PrescriptionController as AdminPrescriptionController;
 use App\Http\Controllers\Api\V1\Admin\PreviewController;
 use App\Http\Controllers\Api\V1\Admin\FacilityController as AdminFacilityController;
@@ -65,6 +66,7 @@ Route::prefix('v1')->group(function () {
 
             Route::get('/audio-segments', [AdminAudioSegmentController::class, 'index']);
             Route::get('/prescriptions', [AdminPrescriptionController::class, 'index']);
+            Route::get('/audit-logs', [AdminAuditLogController::class, 'index']);
             Route::get('/preview-prescriptions', [PreviewController::class, 'tokens']);
             Route::post('/audio-segments/{id}', [AdminAudioSegmentController::class, 'upload']);
         });
@@ -77,9 +79,9 @@ Route::prefix('v1')->group(function () {
 
             Route::get('/prescriptions', [PrescriptionController::class, 'index']);
             Route::post('/prescriptions', [PrescriptionController::class, 'store']);
-            Route::get('/prescriptions/{id}', [PrescriptionController::class, 'show']);
-            Route::post('/prescriptions/{id}/cancel', [PrescriptionController::class, 'cancel']);
-            Route::get('/prescriptions/{id}/pdf', [PrescriptionController::class, 'pdf']);
+            Route::get('/prescriptions/{id}', [PrescriptionController::class, 'show'])->middleware('audit.prescription');
+            Route::post('/prescriptions/{id}/cancel', [PrescriptionController::class, 'cancel'])->middleware('audit.prescription');
+            Route::get('/prescriptions/{id}/pdf', [PrescriptionController::class, 'pdf'])->middleware('audit.prescription');
 
             // Gestion d'équipe réservée au Responsable (F-R1)
             Route::middleware('role:responsable')->group(function () {
