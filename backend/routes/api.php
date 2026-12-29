@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\AudioSegmentController as AdminAudioSegmentController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController as AdminAuditLogController;
+use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\Admin\PrescriptionController as AdminPrescriptionController;
 use App\Http\Controllers\Api\V1\Admin\PreviewController;
 use App\Http\Controllers\Api\V1\Admin\FacilityController as AdminFacilityController;
@@ -22,11 +23,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     // --- Routes publiques d'authentification (RG9 : rate limiting) ---
-    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::post('/auth/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1');
     Route::post('/auth/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1');
-    Route::post('/auth/patient/register', [PatientAuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/auth/patient/register', [PatientAuthController::class, 'register'])->middleware('throttle:5,1');
     Route::post('/auth/patient/login', [PatientAuthController::class, 'login'])->middleware('throttle:login');
 
     // --- Routes publiques Patient (F-U1..F-U4, RG4, RG5, RG10, RG11) ---
@@ -67,6 +68,9 @@ Route::prefix('v1')->group(function () {
             Route::get('/audio-segments', [AdminAudioSegmentController::class, 'index']);
             Route::get('/prescriptions', [AdminPrescriptionController::class, 'index']);
             Route::get('/audit-logs', [AdminAuditLogController::class, 'index']);
+            Route::get('/users', [AdminUserController::class, 'index']);
+            Route::post('/users/{id}/verify', [AdminUserController::class, 'verify']);
+            Route::post('/users/{id}/toggle', [AdminUserController::class, 'toggle']);
             Route::get('/preview-prescriptions', [PreviewController::class, 'tokens']);
             Route::post('/audio-segments/{id}', [AdminAudioSegmentController::class, 'upload']);
         });
