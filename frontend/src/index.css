@@ -81,3 +81,8 @@ img, svg, video, iframe { max-width: 100%; }
   #root h1:not(.accueil-anime *), #root h2:not(.accueil-anime *) { animation: oc-glisse .7s ease-out backwards; }
   #root .rounded-2xl.bg-white:not(.accueil-anime *), #root .rounded-3xl.bg-white:not(.accueil-anime *) { animation: oc-glisse .7s ease-out .1s backwards; }
 }
+/* DIAPORAMA */
+.diapo { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; animation: oc-diapo 18s linear infinite; }
+.diaporama h1, .diaporama p { position: relative; }
+@keyframes oc-diapo { 0% { opacity: 0; transform: scale(1); } 8% { opacity: 1; } 33% { opacity: 1; } 41% { opacity: 0; transform: scale(1.08); } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .diapo { animation: none; } .diapo:first-child { opacity: 1; } .diaporama video { display: none; } }

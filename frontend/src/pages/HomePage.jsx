@@ -57,9 +57,14 @@ export default function HomePage() {
         </Link>
       </header>
 
-      <section
-        className="px-5 py-20 md:py-28 text-center text-white bg-[#0B4F8A] bg-cover bg-center"
-       style={{ backgroundImage: `linear-gradient(135deg, rgba(8,57,99,.9), rgba(12,95,70,.78)), url(${IMAGES}/fond.jpg)` }}>
+      <section className="diaporama relative overflow-hidden px-5 py-20 md:py-28 text-center text-white bg-[#0B4F8A]">
+        <div className="absolute inset-0" aria-hidden="true">
+          {['fond', 'etape-1', 'etape-3'].map((nom, i) => (
+            <div key={nom} className="diapo" style={{ backgroundImage: `url(${IMAGES}/${nom}.jpg)`, animationDelay: `${i * 6 - 1.5}s` }} />
+          ))}
+          <video className="absolute inset-0 w-full h-full object-cover" src={`${IMAGES}/fond.mp4`} autoPlay muted loop playsInline />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(8,57,99,.85), rgba(12,95,70,.65))' }} />
+        </div>
 <h1 className="text-3xl md:text-5xl font-bold leading-tight max-w-4xl mx-auto drop-shadow-lg">
           Une prise juste, un traitement bien suivi
         </h1>
