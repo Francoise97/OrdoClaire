@@ -86,3 +86,6 @@ img, svg, video, iframe { max-width: 100%; }
 .diaporama h1, .diaporama p { position: relative; }
 @keyframes oc-diapo { 0% { opacity: 0; transform: scale(1); } 8% { opacity: 1; } 33% { opacity: 1; } 41% { opacity: 0; transform: scale(1.08); } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .diapo { animation: none; } .diapo:first-child { opacity: 1; } .diaporama video { display: none; } }
+/* LIVELY-UI : transitions douces et survol */
+button, a { transition: all 0.18s ease; }
+tbody tr { transition: background-color 0.15s ease; }

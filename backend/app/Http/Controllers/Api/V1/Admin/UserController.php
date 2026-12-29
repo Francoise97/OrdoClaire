@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\Facility;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,7 +35,7 @@ class UserController extends Controller
             });
         }
 
-        $users = $q->paginate(50)->through(function (User $u) {
+        $paginator = $q->paginate(50)->through(function (User $u) {
             return [
                 'id' => $u->id,
                 'name' => $u->name,
@@ -56,7 +55,15 @@ class UserController extends Controller
             ];
         });
 
-        return response()->json($users);
+        $response = $paginator->toArray();
+        $response['stats'] = [
+            'total' => User::count(),
+            'pending' => User::where('is_active', false)->count(),
+            'active' => User::where('is_active', true)->count(),
+            'today' => User::whereDate('last_login_at', now()->toDateString())->count(),
+        ];
+
+        return response()->json($response);
     }
 
     public function verify(Request $request, int $id): JsonResponse
