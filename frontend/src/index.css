@@ -55,3 +55,29 @@ p, li { font-size: 1rem !important; line-height: 1.65 !important; }
 /* RESPONSIVE-GUARD : evite le debordement horizontal sur Android/tablette */
 html, body { max-width: 100%; overflow-x: hidden; }
 img, svg, video, iframe { max-width: 100%; }
+/* ANIMATIONS-ACCUEIL */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes oc-monte { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  @keyframes oc-brille { to { background-position: 200% center; } }
+  .accueil-anime h1 {
+    background: linear-gradient(90deg, #fff 30%, #8ff0b5 50%, #fff 70%) 0 center / 200% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: oc-monte 1s ease-out both, oc-brille 5s linear infinite;
+  }
+  .accueil-anime h1 + p { animation: oc-monte 1s ease-out .5s both; }
+  @supports (animation-timeline: view()) {
+    .accueil-anime h2, .accueil-anime article {
+      animation: oc-monte linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+/* ANIMATIONS-SITE */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes oc-fondu { from { opacity: 0; } }
+  @keyframes oc-glisse { from { opacity: 0; transform: translateY(18px); } }
+  #root > div { animation: oc-fondu .5s ease-out backwards; }
+  #root h1:not(.accueil-anime *), #root h2:not(.accueil-anime *) { animation: oc-glisse .7s ease-out backwards; }
+  #root .rounded-2xl.bg-white:not(.accueil-anime *), #root .rounded-3xl.bg-white:not(.accueil-anime *) { animation: oc-glisse .7s ease-out .1s backwards; }
+}

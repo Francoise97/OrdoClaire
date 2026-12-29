@@ -49,7 +49,7 @@ function Photo({ etape }) {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen accueil-anime">
       <header className="bg-white px-5 py-3 flex items-center justify-between gap-3">
         <BrandLogo size="sm" />
         <Link to="/login" className="rounded-xl bg-[#0B4F8A] hover:bg-[#083963] text-white text-sm font-semibold px-4 py-2.5">
