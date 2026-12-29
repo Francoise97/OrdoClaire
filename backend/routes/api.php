@@ -3,8 +3,6 @@
 use App\Http\Controllers\Api\V1\Admin\AudioSegmentController as AdminAudioSegmentController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
-use App\Http\Controllers\Api\V1\Admin\PrescriptionController as AdminPrescriptionController;
-use App\Http\Controllers\Api\V1\Admin\PreviewController;
 use App\Http\Controllers\Api\V1\Admin\FacilityController as AdminFacilityController;
 use App\Http\Controllers\Api\V1\Admin\MedicationController as AdminMedicationController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -43,7 +41,7 @@ Route::prefix('v1')->group(function () {
         Route::put('/auth/profile', [ProfileController::class, 'update']);
         Route::post('/auth/password', [ProfileController::class, 'updatePassword']);
 
-        Route::middleware('role:responsable|praticien|admin')->prefix('pharmacy')->group(function () {
+        Route::middleware('role:responsable|praticien')->prefix('pharmacy')->group(function () {
             Route::get('/prescriptions/{token}', [PharmacyController::class, 'show']);
             Route::post('/prescriptions/{token}/dispense', [PharmacyController::class, 'dispense']);
         });
@@ -66,13 +64,11 @@ Route::prefix('v1')->group(function () {
             Route::delete('/medications/{id}', [AdminMedicationController::class, 'destroy']);
 
             Route::get('/audio-segments', [AdminAudioSegmentController::class, 'index']);
-            Route::get('/prescriptions', [AdminPrescriptionController::class, 'index']);
-            Route::get('/audit-logs', [AdminAuditLogController::class, 'index']);
+Route::get('/audit-logs', [AdminAuditLogController::class, 'index']);
             Route::get('/users', [AdminUserController::class, 'index']);
             Route::post('/users/{id}/verify', [AdminUserController::class, 'verify']);
             Route::post('/users/{id}/toggle', [AdminUserController::class, 'toggle']);
-            Route::get('/preview-prescriptions', [PreviewController::class, 'tokens']);
-            Route::post('/audio-segments/{id}', [AdminAudioSegmentController::class, 'upload']);
+Route::post('/audio-segments/{id}', [AdminAudioSegmentController::class, 'upload']);
         });
 
         // --- Espace Établissement vérifié (RG2 + RG3 Global Scope) ---

@@ -26,19 +26,17 @@ const APPAREILS = {
 };
 
 const PAGES = [
-  { value: '/', label: 'Accueil (/ )' },
-  { value: '/login', label: 'Connexion pro / patient (/login)' },
+  { value: '/', label: 'Accueil public (/ )' },
+  { value: '/login', label: 'Connexion (/login)' },
   { value: '/patient/login', label: 'Connexion patient (/patient/login)' },
   { value: '/patient/register', label: 'Inscription patient (/patient/register)' },
-  { value: '/patient', label: 'Espace patient (/patient)' },
-  { value: 'order', label: 'Ordonnance patient (/o/:token)' },
+  { value: '/register', label: 'Inscription établissement (/register)' },
 ];
 
-export default function SimulateurEcran({ prescriptions = [], defaultToken = '' }) {
+export default function SimulateurEcran() {
   const [appareil, setAppareil] = useState('mobile');
   const [orientation, setOrientation] = useState('portrait');
-  const [page, setPage] = useState('order');
-  const [token, setToken] = useState(defaultToken || (prescriptions[0]?.access_token ?? '11111111-2222-4333-8444-555555555555'));
+  const [page, setPage] = useState('/login');
   const [echelle, setEchelle] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -48,13 +46,8 @@ export default function SimulateurEcran({ prescriptions = [], defaultToken = '' 
 
   const urlFinale = useMemo(() => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
-    if (page === 'order') {
-      const clean = String(token || '').trim().match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-      const t = clean ? clean[0] : String(token || '').trim();
-      return `${origin}/o/${t}`;
-    }
     return `${origin}${page}`;
-  }, [page, token]);
+  }, [page]);
 
   const rafraichir = () => setRefreshKey((k) => k + 1);
 
@@ -71,12 +64,7 @@ export default function SimulateurEcran({ prescriptions = [], defaultToken = '' 
             </div>
           </div>
           <div className="rounded-xl overflow-hidden bg-white" style={{ width: dims.w, height: dims.h }}>
-            <iframe
-              key={refreshKey}
-              src={urlFinale}
-              title="Simulation ordinateur"
-              className="w-full h-full border-0"
-            />
+            <iframe key={refreshKey} src={urlFinale} title="Simulation ordinateur" className="w-full h-full border-0" />
           </div>
         </div>
       );
@@ -87,18 +75,12 @@ export default function SimulateurEcran({ prescriptions = [], defaultToken = '' 
         <div className="rounded-[2rem] bg-slate-900 p-4 shadow-2xl border border-slate-700 relative">
           <div className="absolute top-2 left-1/2 -translate-x-1/2 h-1.5 w-1.5 rounded-full bg-slate-600" />
           <div className="rounded-[1.25rem] overflow-hidden bg-white" style={{ width: dims.w, height: dims.h }}>
-            <iframe
-              key={refreshKey}
-              src={urlFinale}
-              title="Simulation tablette"
-              className="w-full h-full border-0"
-            />
+            <iframe key={refreshKey} src={urlFinale} title="Simulation tablette" className="w-full h-full border-0" />
           </div>
         </div>
       );
     }
 
-    // Mobile Android
     return (
       <div className="rounded-[2.5rem] bg-slate-900 p-2.5 shadow-2xl border border-slate-700 relative">
         <div className="absolute top-3.5 left-1/2 -translate-x-1/2 h-5 w-24 rounded-full bg-slate-800 z-10" />
@@ -134,8 +116,8 @@ export default function SimulateurEcran({ prescriptions = [], defaultToken = '' 
                 onClick={() => setAppareil(key)}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition border ${
                   actif
-                    ? 'bg-[#0B4F8A] text-white border-[#0B4F8A] shadow-sm'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-[#0B4F8A] hover:text-[#0B4F8A]'
+                    ? 'bg-[#0B2545] text-white border-[#0B2545] shadow-sm'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-[#0B2545] hover:text-[#0B2545]'
                 }`}
               >
                 <I className="w-4 h-4" />
@@ -148,7 +130,7 @@ export default function SimulateurEcran({ prescriptions = [], defaultToken = '' 
             <button
               type="button"
               onClick={() => setOrientation((o) => (o === 'portrait' ? 'paysage' : 'portrait'))}
-              className="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold border border-slate-200 text-slate-700 hover:border-[#0B4F8A] hover:text-[#0B4F8A]"
+              className="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold border border-slate-200 text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545]"
             >
               <RotateCw className="w-4 h-4" />
               {orientation === 'portrait' ? 'Passer en paysage' : 'Passer en portrait'}
@@ -172,47 +154,17 @@ export default function SimulateurEcran({ prescriptions = [], defaultToken = '' 
           </div>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-3">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1">Page à prévisualiser</label>
-            <select
-              value={page}
-              onChange={(e) => setPage(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#0B4F8A]"
-            >
-              {PAGES.map((p) => (
-                <option key={p.value} value={p.value}>{p.label}</option>
-              ))}
-            </select>
-          </div>
-
-          {page === 'order' && (
-            <div className="md:col-span-2">
-              <label className="block text-xs font-bold text-slate-600 mb-1">Ordonnance (jeton ou lien)</label>
-              <div className="flex gap-2">
-                <input
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  placeholder="UUID ou lien /o/..."
-                  className="flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#0B4F8A]"
-                />
-                {prescriptions.length > 0 && (
-                  <select
-                    onChange={(e) => e.target.value && setToken(e.target.value)}
-                    className="rounded-xl border border-slate-200 px-2 py-2 text-xs bg-white max-w-[220px]"
-                    defaultValue=""
-                  >
-                    <option value="">Récentes…</option>
-                    {prescriptions.map((p) => (
-                      <option key={p.id} value={p.access_token}>
-                        {p.reference_code} — {p.patient_alias || 'Patient'}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-            </div>
-          )}
+        <div>
+          <label className="block text-xs font-bold text-slate-600 mb-1">Page publique à prévisualiser</label>
+          <select
+            value={page}
+            onChange={(e) => setPage(e.target.value)}
+            className="w-full max-w-md rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#0B2545]"
+          >
+            {PAGES.map((p) => (
+              <option key={p.value} value={p.value}>{p.label}</option>
+            ))}
+          </select>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
@@ -230,7 +182,7 @@ export default function SimulateurEcran({ prescriptions = [], defaultToken = '' 
               href={urlFinale}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B4F8A] px-3 py-2 text-xs font-bold text-white hover:bg-[#083963]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B2545] px-3 py-2 text-xs font-bold text-white hover:bg-[#081a33]"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Ouvrir dans un onglet
@@ -241,12 +193,7 @@ export default function SimulateurEcran({ prescriptions = [], defaultToken = '' 
 
       <div className="rounded-3xl bg-slate-200/70 p-4 sm:p-6 overflow-auto">
         <div className="flex justify-center min-w-fit py-4">
-          <div
-            style={{
-              transform: `scale(${echelle})`,
-              transformOrigin: 'top center',
-            }}
-          >
+          <div style={{ transform: `scale(${echelle})`, transformOrigin: 'top center' }}>
             {cadre()}
           </div>
         </div>

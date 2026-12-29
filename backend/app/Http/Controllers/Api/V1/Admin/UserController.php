@@ -22,7 +22,7 @@ class UserController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $type = (string) $request->query('type', 'pro'); // pro | patient | all
+        $type = (string) $request->query('type', 'pro');
 
         $q = User::with(['roles', 'facility'])->orderByDesc('created_at');
 
@@ -60,8 +60,6 @@ class UserController extends Controller
                 'email' => $u->email,
                 'phone' => $u->phone,
                 'city' => $u->city,
-                'sex' => $u->sex,
-                'date_of_birth' => $u->date_of_birth ? substr((string) $u->date_of_birth, 0, 10) : null,
                 'roles' => $u->getRoleNames()->values(),
                 'is_active' => (bool) $u->is_active,
                 'verified_at' => optional($u->verified_at)->toIso8601String(),

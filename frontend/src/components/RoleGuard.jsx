@@ -3,8 +3,8 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { api } from '../api/client';
 
 export function homeForRoles(roles = []) {
-  if (roles.includes('patient') && roles.length === 1) return '/patient';
-  if (roles.includes('admin') || roles.includes('responsable') || roles.includes('praticien')) return '/dashboard';
+  if (roles.includes('admin')) return '/admin/facilities';
+  if (roles.includes('responsable') || roles.includes('praticien')) return '/dashboard';
   if (roles.includes('patient')) return '/patient';
   return '/login';
 }

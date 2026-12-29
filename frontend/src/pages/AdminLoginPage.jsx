@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
         return;
       }
 
-      navigate('/admin/prescriptions');
+      navigate('/admin/facilities');
     } catch (err) {
       setError(err?.response?.data?.message || 'Identifiants administrateur incorrects.');
     } finally {

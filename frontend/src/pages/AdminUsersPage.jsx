@@ -388,15 +388,13 @@ export default function AdminUsersPage() {
                       <>
                         <td className="px-4 py-3.5 text-xs text-slate-600">
                           <div className="space-y-0.5">
-                            {u.city && (
+                            {u.city ? (
                               <div className="flex items-center gap-1 font-semibold text-slate-700">
                                 <MapPin className="w-3 h-3" /> {u.city}
                               </div>
+                            ) : (
+                              <span className="text-slate-400">Compte patient</span>
                             )}
-                            <div className="text-slate-500">
-                              {u.sex === 'F' ? 'Femme' : u.sex === 'M' ? 'Homme' : u.sex || '—'}
-                              {u.date_of_birth ? ` · né(e) le ${new Date(u.date_of_birth).toLocaleDateString('fr-FR')}` : ''}
-                            </div>
                           </div>
                         </td>
                         <td className="px-4 py-3.5 text-xs">

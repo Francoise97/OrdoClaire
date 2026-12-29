@@ -25,26 +25,21 @@ export default function AppShell({ title, subtitle, actions, children }) {
 
   const roles = user?.roles || [];
   const isAdmin = roles.includes('admin');
-  const isPharmacy = (user?.facility?.type || '').toLowerCase().includes('pharm');
 
   const menu = isAdmin
     ? [
-        { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
-        { to: '/admin/users', label: 'Utilisateurs & équipe', icon: Users },
         { to: '/admin/facilities', label: 'Établissements', icon: Store },
+        { to: '/admin/users', label: 'Utilisateurs & équipe', icon: Users },
         { to: '/admin/medications', label: 'Médicaments', icon: Pill },
         { to: '/admin/audio', label: 'Fichiers audio', icon: Headphones },
-        { to: '/admin/prescriptions', label: 'Ordonnances', icon: FileText },
         { to: '/admin/stamps', label: 'Cachets', icon: ShieldCheck },
         { to: '/admin/simulation', label: 'Simulation d’écran', icon: BarChart3 },
       ]
     : [
         { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
-        { to: '/admin/users', label: 'Utilisateurs & équipe', icon: Users },
         { to: '/prescriptions/create', label: 'Ordonnances', icon: FileText },
-        { to: '/pharmacie', label: 'Patients / Pharmacie', icon: Users },
         { to: '/team', label: 'Mon équipe', icon: Users },
-        { to: '/admin/audio', label: 'Audio', icon: Headphones },
+        { to: '/pharmacie', label: 'Pharmacie', icon: Pill },
       ];
 
   const logout = async () => {
@@ -60,14 +55,13 @@ export default function AppShell({ title, subtitle, actions, children }) {
 
   return (
     <div className="min-h-screen bg-[#F4F7FB] flex flex-col lg:flex-row">
-      {/* Sidebar bleu marine */}
       <aside className="w-full lg:w-64 bg-[#0B2545] text-white flex flex-col shrink-0">
         <div className="px-5 py-5 border-b border-white/10">
-          <div className="flex items-center gap-2.5">
-            <div className="bg-white rounded-xl px-2.5 py-1.5 shadow-sm">
+          <Link to="/" title="Retour à l’accueil" className="block hover:opacity-90 transition">
+            <div className="bg-white rounded-xl px-2.5 py-1.5 shadow-sm inline-block">
               <BrandLogo size="sm" />
             </div>
-          </div>
+          </Link>
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-x-auto lg:overflow-visible flex lg:flex-col gap-1">
@@ -104,10 +98,8 @@ export default function AppShell({ title, subtitle, actions, children }) {
         </div>
       </aside>
 
-      {/* Contenu principal */}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="bg-white border-b border-slate-100 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-          <Link to="/" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0B2545] hover:bg-slate-50">← Accueil</Link>
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B2545]">
               {title || `Bonjour ${nomAffiche} !`}
@@ -117,6 +109,9 @@ export default function AppShell({ title, subtitle, actions, children }) {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <Link to="/" className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              ← Accueil
+            </Link>
             {actions}
           </div>
         </header>
