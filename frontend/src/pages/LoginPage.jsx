@@ -1,99 +1,133 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Building2, ChevronRight, Eye, EyeOff, Lock, Mail, User, UserPlus } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, Lock, User, QrCode, ArrowRight } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
-import { homeForRoles } from '../components/RoleGuard';
 import { api, ensureCsrfCookie } from '../api/client';
-
-const CHAMP = 'w-full rounded-xl border border-slate-200 pl-11 pr-11 py-3 text-sm outline-none focus:border-[#0B4F8A]';
-const BOUTON = 'flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold text-white cursor-pointer disabled:opacity-60';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [onglet, setOnglet] = useState('connexion');
-  const [identifiant, setIdentifiant] = useState('');
-  const [motDePasse, setMotDePasse] = useState('');
-  const [visible, setVisible] = useState(false);
-  const [erreur, setErreur] = useState('');
-  const [envoi, setEnvoi] = useState(false);
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [remember, setRemember] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const seConnecter = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setErreur('');
-    setEnvoi(true);
+    setError('');
+    setLoading(true);
     try {
       await ensureCsrfCookie();
-      const res = identifiant.includes('@')
-        ? await api.post('/auth/login', { email: identifiant.trim(), password: motDePasse })
-        : await api.post('/auth/patient/login', { phone: identifiant.trim(), password: motDePasse });
-      const { user } = res.data;
-      navigate(user.facility?.type === 'pharmacy' ? '/pharmacie' : homeForRoles(user.roles));
+      const estEmail = identifier.includes('@');
+      let res;
+
+      if (estEmail) {
+        res = await api.post('/auth/login', { email: identifier.trim(), password, remember });
+      } else {
+        res = await api.post('/auth/patient/login', { phone: identifier.trim(), password });
+      }
+
+      const user = res.data?.user || {};
+      const roles = user.roles || [];
+      const typeFac = (user.facility?.type || '').toLowerCase();
+
+      if (roles.includes('patient')) {
+        navigate('/patient');
+      } else if (typeFac.includes('pharm')) {
+        navigate('/pharmacie');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
-      setErreur(err?.response?.data?.message || 'Identifiants incorrects.');
+      setError(err?.response?.data?.message || 'Identifiants incorrects.');
     } finally {
-      setEnvoi(false);
+      setLoading(false);
     }
   };
 
-  const onglets = (actif) => `rounded-lg py-2.5 text-sm font-bold cursor-pointer ${actif ? 'bg-[#0B4F8A] text-white' : 'text-[#0B4F8A] hover:bg-sky-50'}`;
-
   return (
-    <div className="min-h-screen bg-[#EEF4FA] flex items-center justify-center px-5 py-10">
-      <div className="w-full max-w-md rounded-3xl bg-white shadow-xl border border-sky-100 p-7">
-        <Link to="/" className="flex justify-center mb-6" aria-label="Retour à l’accueil">
-          <BrandLogo size="lg" />
-        </Link>
-
-        <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-sky-100 p-1">
-          <button type="button" onClick={() => setOnglet('connexion')} className={onglets(onglet === 'connexion')}>Se connecter</button>
-          <button type="button" onClick={() => setOnglet('inscription')} className={onglets(onglet === 'inscription')}>S’inscrire</button>
+    <div className="min-h-screen bg-[#F4F7FB] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
+        <div className="mb-3">
+          <Link to="/" className="inline-flex items-center gap-1 text-xs font-bold text-[#0B2545] hover:underline">
+            ← Retour à l’accueil
+          </Link>
         </div>
 
-        {onglet === 'connexion' ? (
-          <>
-            <form onSubmit={seConnecter} className="space-y-4">
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#0B4F8A]" />
-                <input value={identifiant} onChange={(e) => setIdentifiant(e.target.value)} required autoComplete="username" aria-label="Email ou numéro" placeholder="Email ou numéro" className={CHAMP} />
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#0B4F8A]" />
-                <input type={visible ? 'text' : 'password'} value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} required autoComplete="current-password" aria-label="Mot de passe" placeholder="Mot de passe" className={CHAMP} />
-                <button type="button" onClick={() => setVisible(!visible)} aria-label="Afficher le mot de passe" className="absolute right-4 top-1/2 -translate-y-1/2 text-[#0B4F8A] cursor-pointer">
-                  {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {erreur && <p className="text-sm text-red-600">{erreur}</p>}
-              <button type="submit" disabled={envoi} className={`${BOUTON} bg-[#0B4F8A] hover:bg-[#083963]`}>
-                {envoi ? 'Connexion…' : 'Se connecter'} <ChevronRight className="w-4 h-4" />
-              </button>
-              <p className="text-center">
-                <Link to="/forgot-password" className="text-xs text-slate-500 underline">Mot de passe oublié ?</Link>
-              </p>
-            </form>
+        <div className="flex justify-center mb-4">
+          <BrandLogo />
+        </div>
 
-            <div className="my-5 flex items-center gap-3 text-sm font-semibold text-[#0B4F8A]">
-              <span className="h-px flex-1 bg-sky-100" /> ou <span className="h-px flex-1 bg-sky-100" />
+        <h1 className="text-2xl font-extrabold text-[#0B2545] text-center">Connexion</h1>
+        <p className="text-sm text-slate-500 text-center mt-1">Accédez à votre espace</p>
+
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-[#0B2545] mb-1">E-mail ou téléphone</label>
+            <div className="relative">
+              <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <input
+                type="text"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                required
+                placeholder="ex: contact@saintemarie.tg ou +228 90 99 00 90"
+                className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2.5 text-sm outline-none focus:border-[#0B2545]"
+              />
             </div>
+          </div>
 
-            <Link to="/register" className="mb-3 flex items-center justify-center gap-3 rounded-xl bg-sky-50 px-4 py-3 text-sm font-bold text-[#0B4F8A] hover:bg-sky-100">
-              <UserPlus className="w-5 h-5" /> Demander un accès professionnel
-            </Link>
-            <button type="button" onClick={() => setOnglet('inscription')} className={`${BOUTON} bg-[#1EA853] hover:bg-[#168440]`}>
-              S’inscrire <ChevronRight className="w-4 h-4" />
-            </button>
-          </>
-        ) : (
-          <div className="space-y-3">
-            <p className="text-center text-sm text-slate-600">Choisissez votre profil.</p>
-            <Link to="/register" className={`${BOUTON} bg-[#1EA853] hover:bg-[#168440]`}>
-              <Building2 className="w-4 h-4" /> Responsable d’établissement
-            </Link>
-            <Link to="/patient/register" className={`${BOUTON} bg-[#0B4F8A] hover:bg-[#083963]`}>
-              <User className="w-4 h-4" /> Patient
+          <div>
+            <label className="block text-xs font-bold text-[#0B2545] mb-1">Mot de passe</label>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <input
+                type={showPass ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="w-full rounded-xl border border-slate-200 pl-9 pr-10 py-2.5 text-sm outline-none focus:border-[#0B2545]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPass((v) => !v)}
+                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                aria-label="Afficher le mot de passe"
+              >
+                {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between text-xs text-slate-600">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+              Se souvenir de moi
+            </label>
+            <Link to="/forgot-password" className="text-[#0B2545] font-semibold underline">
+              Mot de passe oublié ?
             </Link>
           </div>
-        )}
+
+          {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-xl bg-[#0B2545] hover:bg-[#081a33] text-white font-extrabold py-3 text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
+          >
+            <ArrowRight className="w-4 h-4" />
+            {loading ? 'Connexion...' : 'Se connecter'}
+          </button>
+        </form>
+
+        <div className="mt-5 rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <span>
+            Outil d’aide à l’observance. Ne pose aucun diagnostic et ne remplace pas un avis médical.
+          </span>
+        </div>
       </div>
     </div>
   );

@@ -7,6 +7,21 @@ import BrandLogo from '../components/BrandLogo';
 import OngletsAuth from '../components/OngletsAuth';
 
 export default function RegisterPage() {
+  if (success) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-5">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 text-center shadow-lg space-y-4">
+          <h1 className="text-xl font-extrabold text-[#0B2545]">Compte en attente de vérification</h1>
+          <p className="text-sm text-slate-600">
+            Votre demande d’inscription a été enregistrée. Un administrateur doit la valider avant que vous puissiez vous connecter.
+          </p>
+          <Link to="/login" className="inline-block rounded-xl bg-[#0B2545] text-white px-5 py-2.5 text-xs font-extrabold">
+            Retour à la connexion
+          </Link>
+        </div>
+      </div>
+    );
+  }
   const [form, setForm] = useState({
     facility_type: 'hospital',
     facility_name: '',

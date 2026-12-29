@@ -4,6 +4,22 @@ import BrandLogo from '../components/BrandLogo';
 import { api, ensureCsrfCookie } from '../api/client';
 
 export default function PatientRegisterPage() {
+  if (success) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-5">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 text-center shadow-lg space-y-4">
+          <h1 className="text-xl font-extrabold text-[#0B2545]">Compte patient en attente de vérification</h1>
+          <p className="text-sm text-slate-600">
+            Votre inscription a été enregistrée. Un administrateur doit la valider avant que vous puissiez accéder à votre espace patient.
+          </p>
+          <Link to="/login" className="inline-block rounded-xl bg-[#0B2545] text-white px-5 py-2.5 text-xs font-extrabold">
+            Retour à la connexion
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
   const [form, setForm] = useState({
     first_name: '', last_name: '', phone: '', date_of_birth: '',
@@ -24,7 +40,7 @@ export default function PatientRegisterPage() {
     try {
       await ensureCsrfCookie();
       await api.post('/auth/patient/register', { ...form, consent: form.consent ? 'yes' : '' });
-      navigate('/patient');
+      setSuccess(true);
     } catch (err) {
       const data = err?.response?.data;
       const firstError = data?.errors ? Object.values(data.errors)[0]?.[0] : null;
