@@ -10,10 +10,27 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
+    private function scopePatients($query)
+    {
+        return $query->whereHas('roles', fn ($r) => $r->where('name', 'patient'));
+    }
+
+    private function scopePros($query)
+    {
+        return $query->whereDoesntHave('roles', fn ($r) => $r->where('name', 'patient'));
+    }
+
     public function index(Request $request): JsonResponse
     {
-        $q = User::with(['roles', 'facility'])
-            ->orderByDesc('created_at');
+        $type = (string) $request->query('type', 'pro'); // pro | patient | all
+
+        $q = User::with(['roles', 'facility'])->orderByDesc('created_at');
+
+        if ($type === 'patient') {
+            $this->scopePatients($q);
+        } elseif ($type === 'pro') {
+            $this->scopePros($q);
+        }
 
         if ($request->filled('status')) {
             $status = $request->string('status');
@@ -31,7 +48,8 @@ class UserController extends Controller
             $q->where(function ($sub) use ($kw) {
                 $sub->where('name', 'like', "%$kw%")
                     ->orWhere('email', 'like', "%$kw%")
-                    ->orWhere('phone', 'like', "%$kw%");
+                    ->orWhere('phone', 'like', "%$kw%")
+                    ->orWhere('city', 'like', "%$kw%");
             });
         }
 
@@ -41,6 +59,9 @@ class UserController extends Controller
                 'name' => $u->name,
                 'email' => $u->email,
                 'phone' => $u->phone,
+                'city' => $u->city,
+                'sex' => $u->sex,
+                'date_of_birth' => $u->date_of_birth ? substr((string) $u->date_of_birth, 0, 10) : null,
                 'roles' => $u->getRoleNames()->values(),
                 'is_active' => (bool) $u->is_active,
                 'verified_at' => optional($u->verified_at)->toIso8601String(),
@@ -55,13 +76,27 @@ class UserController extends Controller
             ];
         });
 
-        $response = $paginator->toArray();
-        $response['stats'] = [
+        $today = now()->toDateString();
+
+        $stats = [
             'total' => User::count(),
-            'pending' => User::where('is_active', false)->count(),
             'active' => User::where('is_active', true)->count(),
-            'today' => User::whereDate('last_login_at', now()->toDateString())->count(),
+            'pending' => User::where('is_active', false)->count(),
+            'today' => User::whereDate('last_login_at', $today)->count(),
+
+            'pros_total' => $this->scopePros(User::query())->count(),
+            'pros_active' => $this->scopePros(User::where('is_active', true))->count(),
+            'pros_pending' => $this->scopePros(User::where('is_active', false))->count(),
+            'pros_today' => $this->scopePros(User::whereDate('last_login_at', $today))->count(),
+
+            'patients_total' => $this->scopePatients(User::query())->count(),
+            'patients_active' => $this->scopePatients(User::where('is_active', true))->count(),
+            'patients_pending' => $this->scopePatients(User::where('is_active', false))->count(),
+            'patients_today' => $this->scopePatients(User::whereDate('last_login_at', $today))->count(),
         ];
+
+        $response = $paginator->toArray();
+        $response['stats'] = $stats;
 
         return response()->json($response);
     }
