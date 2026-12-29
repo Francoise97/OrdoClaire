@@ -35,7 +35,7 @@ class AuthController extends Controller
                 'specialty' => $data['specialty'] ?? 'Responsable d’établissement',
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
-                'is_active' => true,
+                'is_active' => false,
             ]);
 
             $user->assignRole('responsable');
@@ -46,7 +46,7 @@ class AuthController extends Controller
         $user->load('facility', 'roles');
 
         return response()->json([
-            'message' => 'Votre demande d’inscription a bien été envoyée. Elle sera examinée par un administrateur.',
+            'message' => 'Votre demande a bien été envoyée. Votre compte est en attente de vérification par un administrateur.',
             'user' => $this->formatUser($user),
         ], 201);
     }

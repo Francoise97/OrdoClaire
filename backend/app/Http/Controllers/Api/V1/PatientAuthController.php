@@ -72,7 +72,7 @@ class PatientAuthController extends Controller
             'specialty' => null,
             'email' => $email,
             'password' => Hash::make($data['password']),
-            'is_active' => true,
+            'is_active' => false,
             'phone' => $phone,
             'first_name' => $data['first_name'],
             'last_name' => $data['last_name'],
@@ -90,7 +90,7 @@ class PatientAuthController extends Controller
         }
 
         return response()->json([
-            'message' => 'Compte patient créé.',
+            'message' => 'Compte créé. Il est en attente de vérification par l’administrateur avant activation.',
             'user' => $this->format($user),
         ], 201);
     }
