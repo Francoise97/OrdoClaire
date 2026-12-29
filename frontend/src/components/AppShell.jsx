@@ -30,6 +30,7 @@ export default function AppShell({ title, subtitle, actions, children }) {
   const menu = isAdmin
     ? [
         { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+        { to: '/admin/users', label: 'Utilisateurs & équipe', icon: Users },
         { to: '/admin/facilities', label: 'Établissements', icon: Store },
         { to: '/admin/medications', label: 'Médicaments', icon: Pill },
         { to: '/admin/audio', label: 'Fichiers audio', icon: Headphones },
@@ -39,9 +40,10 @@ export default function AppShell({ title, subtitle, actions, children }) {
       ]
     : [
         { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+        { to: '/admin/users', label: 'Utilisateurs & équipe', icon: Users },
         { to: '/prescriptions/create', label: 'Ordonnances', icon: FileText },
         { to: '/pharmacie', label: 'Patients / Pharmacie', icon: Users },
-        { to: '/team', label: 'Médicaments / Équipe', icon: Pill },
+        { to: '/team', label: 'Mon équipe', icon: Users },
         { to: '/admin/audio', label: 'Audio', icon: Headphones },
       ];
 

@@ -23,6 +23,7 @@ import PatientMedicationsPage from './pages/PatientMedicationsPage';
 import SettingsPage from './pages/SettingsPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminShortcut from './components/AdminShortcut';
+import AdminUsersPage from './pages/AdminUsersPage';
 
 export default function App() {
   return (
@@ -53,6 +54,7 @@ export default function App() {
         <Route path="/admin/medications" element={<AdminMedicationsPage />} />
         <Route path="/admin/audio" element={<AdminAudioPage />} />
         <Route path="/admin/prescriptions" element={<AdminPrescriptionsPage />} />
+        <Route path="/admin/users" element={<AdminUsersPage />} />
         <Route path="/admin/stamps" element={<AdminStampsPage />} />
         <Route path="/admin/simulation" element={<AdminSimulationPage />} />
 
